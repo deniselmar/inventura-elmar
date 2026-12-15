@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventúra ELMAR</title>
+<meta name="theme-color" content="#1f4e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inventúra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --blue:#1f4e78; --blue-l:#e8f0f8;
+  --ink:#16202a; --muted:#5d6b78; --line:#d9e0e6; --bg:#f3f5f7; --card:#fff;
+  --ok:#1e7a3c; --ok-l:#e3f4e8; --warn:#b4530e; --warn-l:#fdf0e4; --red:#b3261e;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto}
+.bar h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.menu-btn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;width:44px;height:44px;font-size:22px;flex:none}
+.progress{max-width:900px;margin:8px auto 0;font-size:14px;display:flex;align-items:center;gap:10px}
+.pbar{flex:1;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#8fd19e;width:0}
+.search{max-width:900px;margin:10px auto 0;position:relative}
+.search input{width:100%;height:54px;border:0;border-radius:12px;padding:0 52px 0 16px;font-size:20px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search input::placeholder{color:#8a96a1}
+.search .x{position:absolute;right:7px;top:7px;width:40px;height:40px;border:0;border-radius:20px;background:#e6ebef;font-size:22px;line-height:1;display:none}
+.chips{max-width:900px;margin:10px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:20px;padding:7px 14px;font-size:15px}
+.chip.on{background:#fff;color:var(--blue);border-color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:10px 12px calc(110px + env(safe-area-inset-bottom))}
+.banner{background:var(--warn-l);border:1px solid #f0c9a4;color:#6b3507;border-radius:var(--r);padding:12px 14px;margin:4px 0 10px;font-size:15px}
+.banner .close{float:right;border:0;background:none;font-size:22px;line-height:1;color:#6b3507;padding:0 0 4px 10px}
+.ready{font-size:13px;color:var(--muted);text-align:center;margin:2px 0 8px}
+.ready.ok{color:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px 14px;margin:0 0 8px;border:1.5px solid transparent;width:100%;text-align:left}
+.row:active{background:var(--blue-l)}
+.row.done{border-color:#9fd3ad;background:var(--ok-l)}
+.row .t{flex:1;min-width:0}
+.row .n{font-weight:600;font-size:18px}
+.row .s{font-size:14px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3px}
+.tag{font-size:12px;border-radius:6px;padding:1px 6px}
+.tag.mv{background:#fde7d6;color:#8a3d06}
+.tag.fl{background:var(--warn-l);color:var(--warn);font-weight:600}
+.cnt{flex:none;min-width:76px;text-align:right}
+.cnt b{display:block;font-size:24px;line-height:1.1}
+.cnt span{font-size:13px;color:var(--muted)}
+.cnt.none b{color:#b8c1c9;font-weight:500}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(243,245,247,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:900px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.foot .info{flex:1;font-size:14px;color:var(--muted)}
+.btn{border:0;border-radius:12px;min-height:52px;padding:0 22px;font-size:18px;font-weight:600;background:var(--blue);color:#fff}
+.btn.sec{background:#e3e8ed;color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:#fbe9e7;color:var(--red)}
+.btn:disabled{opacity:.45}
+.veil{position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.veil.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:620px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:700px){.veil{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 2px;font-size:22px}
+.sheet .sub{color:var(--muted);font-size:15px;margin-bottom:14px}
+.lbl{font-size:14px;color:var(--muted);margin:12px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.qty{display:flex;align-items:stretch;gap:10px}
+.qty button{width:72px;border:0;border-radius:14px;background:#e3e8ed;font-size:34px;font-weight:500}
+.qty input{flex:1;min-width:0;height:84px;border:2px solid var(--blue);border-radius:14px;text-align:center;font-size:44px;font-weight:700}
+.metre{text-align:center;font-size:18px;margin:10px 0 0}
+.metre b{font-size:22px}
+.len{display:flex;gap:10px;align-items:center}
+.len input{width:120px;height:52px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:22px}
+.flagnote{background:var(--warn-l);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:15px;margin-top:8px;font-weight:600}
+.txt{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px}
+.actions{display:flex;gap:10px;margin-top:18px}
+.actions .btn{flex:1}
+.menu .btn{width:100%;margin-top:10px;text-align:left}
+.steps{margin:8px 0 0;padding-left:22px}
+.steps li{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16202a;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.mail{display:flex;gap:8px;align-items:center;background:var(--blue-l);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:17px;word-break:break-all}
+.mail b{flex:1}
+.mail button{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:8px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <h1 id="title">Inventúra</h1>
+    <span class="who" id="who"></span>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+  <div class="progress"><span id="prog">0 / 0</span><div class="pbar"><i id="pbar"></i></div></div>
+  <div class="search">
+    <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Hľadaj rozmer alebo č. artikla, napr. 25/25/2">
+    <button class="x" id="qx" aria-label="Vymazať hľadanie">×</button>
+  </div>
+  <div class="chips" id="chipsState"></div>
+  <div class="chips" id="chipsType"></div>
+</header>
+
+<main>
+  <div class="banner" id="install" hidden></div>
+  <div class="ready" id="ready"></div>
+  <div id="list"></div>
+</main>
+
+<div class="foot"><div class="in">
+  <div class="info" id="sentInfo">Nič neodoslané</div>
+  <button class="btn" id="sendBtn">Odoslať</button>
+</div></div>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"PRO": [{"a": "LP012012020", "n": "L-profil 12/12/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP015015020", "n": "L-profil 15/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP020010020", "n": "L-profil 20/10/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP020020020", "n": "L-profil 20/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP025015020", "n": "L-profil 25/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP025020020", "n": "L-profil 25/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP025025010", "n": "L-profil 25/25/1", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP025025020", "n": "L-profil 25/25/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP025025030", "n": "L-profil 25/25/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP030020020", "n": "L-profil 30/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP030030020", "n": "L-profil 30/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP030030030", "n": "L-profil 30/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP035020020", "n": "L-profil 35/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040015002", "n": "L-profil 40/15/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP040020020", "n": "L-profil 40/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040020030", "n": "L-profil 40/20/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP040030020", "n": "L-profil 40/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040030030", "n": "L-profil 40/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040040020", "n": "L-profil 40/40/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040040030", "n": "L-profil 40/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP040040040", "n": "L-profil 40/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP045020020", "n": "L-profil 45/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP045025030", "n": "L-profil 45/25/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP050020020", "n": "L-profil 50/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP050030020", "n": "L-profil 50/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP050030030", "n": "L-profil 50/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP050040020", "n": "L-profil 50/40/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP050040030", "n": "L-profil 50/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP050050020", "n": "L-profil 50/50/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP050050040", "n": "L-profil 50/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP060020020", "n": "L-profil 60/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060030030", "n": "L-profil 60/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP060030040", "n": "L-profil 60/30/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060030050", "n": "L-profil 60/30/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060040020", "n": "L-profil 60/40/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP060040030", "n": "L-profil 60/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP060040050", "n": "L-profil 60/40/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP060050020", "n": "L-profil 60/50/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060060020", "n": "L-profil 60/60/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060060030", "n": "L-profil 60/60/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP060060100", "n": "L-profil 60/60/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP070020020", "n": "L-profil 70/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP070030030", "n": "L-profil 70/30/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP080020020", "n": "L-profil 80/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP080030030", "n": "L-profil 80/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP080040020", "n": "L-profil 80/40/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP080040030", "n": "L-profil 80/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP080040040", "n": "L-profil 80/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP080050050", "n": "L-profil 80/50/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP080060040", "n": "L-profil 80/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP0800601030", "n": "L-profil 80/60/10/3 - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "LP080080030", "n": "L-profil 80/80/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP080080100", "n": "L-profil 80/80/10", "u": "m", "d": 6, "p": 1, "f": "existuje aj 7 m variant"}, {"a": "LP0800801030", "n": "L-profil 80/80/10/3 - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "LP090040040", "n": "L-profil 90/40/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP100020020", "n": "L-profil 100/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP100040040", "n": "L-profil 100/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP100050030", "n": "L-profil 100/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP100050040", "n": "L-profil 100/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP100050050", "n": "L-profil 100/50/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP100100010", "n": "L-profil 100/100/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP120030030", "n": "L-profil 120/30/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP120040030", "n": "L-profil 120/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP120040040", "n": "L-profil 120/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP140040030", "n": "L-profil 140/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP140040040", "n": "L-profil 140/40/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP150050040", "n": "L-profil 150/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP150075100", "n": "L-profil 150/75/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP150080060", "n": "L-profil 150/80/6", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP150100050", "n": "L-profil 150/100/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "LP150100100", "n": "L-profil 150/100/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP160040040", "n": "L-profil 160/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP180050030", "n": "L-profil 180/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP180080060", "n": "L-profil 180/80/6", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP200100100", "n": "L-profil 200/100/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "LP220050030", "n": "L-profil 220/50/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ020010020", "n": "obdlznikovy jokel 20/10/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ020015015", "n": "obdlznikovy jokel 20/15/1,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ025020020", "n": "obdlznikovy jokel 25/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ030015020", "n": "obdlznikovy jokel 30/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ030020020", "n": "obdlznikovy jokel 30/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ035015020", "n": "obdlznikovy jokel 35/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ035020020", "n": "obdlznikovy jokel 35/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ035025020", "n": "obdlznikovy jokel 35/25/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ040015020", "n": "obdlznikovy jokel 40/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ040020015", "n": "obdlznikovy jokel 40/20/1,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ040020020", "n": "obdlznikovy jokel 40/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ040020030", "n": "obdlznikovy jokel 40/20/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ040025012", "n": "obdlznikovy jokel 40/25/1,2 - 6500 so skrutkovým kanálikom", "u": "m", "d": 6.5, "p": 1, "f": ""}, {"a": "OJ040025015", "n": "obdlznikovy jokel 40/25/1,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ040025020", "n": "obdlznikovy jokel 40/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ040025030", "n": "obdlznikovy jokel 40/25/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ04003001560", "n": "obdlznikovy jokel 40/30/1,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ04003001563", "n": "obdlznikovy jokel 40/30/1,5 - 6300mm", "u": "m", "d": 6.3, "p": 1, "f": ""}, {"a": "OJ04003001566", "n": "obdlznikovy jokel 40/30/1,5 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ040030020", "n": "obdlznikovy jokel 40/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ040030030", "n": "obdlznikovy jokel 40/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ040030040", "n": "obdlznikovy jokel 40/30/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ045025020", "n": "obdlznikovy jokel 45/25/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ050020020", "n": "obdlznikovy jokel 50/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ050020030", "n": "obdlznikovy jokel 50/20/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ050030020", "n": "obdlznikovy jokel 50/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ050030030", "n": "obdlznikovy jokel 50/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ050040025", "n": "obdlznikovy jokel 50/40/2,5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ050040040", "n": "obdlznikovy jokel 50/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060010020", "n": "obdlznikovy jokel 60/10/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ0600200156000", "n": "obdlznikovy jokel 60/20/1,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ0600200156300", "n": "obdlznikovy jokel 60/20/1,5 - 6300mm", "u": "m", "d": 6.3, "p": 1, "f": ""}, {"a": "OJ0600200156600", "n": "obdlznikovy jokel 60/20/1,5 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ060020020", "n": "obdlznikovy jokel 60/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ060020030", "n": "obdlznikovy jokel 60/20/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ060020040", "n": "obdlznikovy jokel 60/20/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ060025030", "n": "obdlznikovy jokel 60/25/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ060030018", "n": "obdlznikovy jokel 60/30/1,8", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060030020", "n": "obdlznikovy jokel 60/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060030030", "n": "obdlznikovy jokel 60/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060030040", "n": "obdlznikovy jokel 60/30/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060040020", "n": "obdlznikovy jokel 60/40/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060040030", "n": "obdlznikovy jokel 60/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060040040", "n": "obdlznikovy jokel 60/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ060050030", "n": "obdlznikovy jokel 60/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ070020020", "n": "obdlznikovy jokel 70/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ070035020", "n": "obdlznikovy jokel 70/35/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ070040030", "n": "obdlznikovy jokel 70/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ070040040", "n": "obdlznikovy jokel 70/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ070050020", "n": "obdlznikovy jokel 70/50/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ070050040", "n": "obdlznikovy jokel 70/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080010020", "n": "obdlznikovy jokel 80/10/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ080018020", "n": "obdlznikovy jokel 80/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ0800200156", "n": "obdlznikovy jokel 80/20/1,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ08002001566", "n": "obdlznikovy jokel 80/20/1,5 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ080020020", "n": "obdlznikovy jokel 80/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080020025", "n": "obdlznikovy jokel 80/20/2,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ080030004", "n": "obdlznikovy jokel 80/30/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080030030", "n": "obdlznikovy jokel 80/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080040020", "n": "obdlznikovy jokel 80/40/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ080040030", "n": "obdlznikovy jokel 80/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080040040", "n": "obdlznikovy jokel 80/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080050030", "n": "obdlznikovy jokel 80/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080050040", "n": "obdlznikovy jokel 80/50/4", "u": "m", "d": 6, "p": 1, "f": "existuje aj 7 m variant"}, {"a": "OJ0800500407", "n": "obdlznikovy jokel 80/50/4 - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "OJ080050050", "n": "obdlznikovy jokel 80/50/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ080060030", "n": "obdlznikovy jokel 80/60/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ080060040", "n": "obdlznikovy jokel 80/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ090018015", "n": "obdlznikovy jokel 90/18/1,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ100018020", "n": "obdlznikovy jokel 100/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ10002002060", "n": "obdlznikovy jokel 100/20/2 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ10002002066", "n": "obdlznikovy jokel 100/20/2 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ100020040", "n": "obdlznikovy jokel 100/20/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ100030030", "n": "obdlznikovy jokel 100/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100040030", "n": "obdlznikovy jokel 100/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100040040", "n": "obdlznikovy jokel 100/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100050030", "n": "obdlznikovy jokel 100/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100050040", "n": "obdlznikovy jokel 100/50/4", "u": "m", "d": 6, "p": 1, "f": "existuje aj 7 m variant"}, {"a": "OJ1000500407", "n": "obdlznikovy jokel 100/50/4 - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "OJ100050050", "n": "obdlznikovy jokel 100/50/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100060040", "n": "obdlznikovy jokel 100/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100080030", "n": "obdlznikovy jokel 100/80/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ100080040", "n": "obdlznikovy jokel 100/80/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ100100080FE", "n": "obdlznikovy jokel 100/100/8 - železný", "u": "m", "d": 6, "p": 1, "f": "špeciálny profil"}, {"a": "OJ120018020", "n": "obdlznikovy jokel 120/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ120019018", "n": "obdlznikovy jokel 120/19/1,8 - skrutkovacia", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ12002002060", "n": "obdlznikovy jokel 120/20/2 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ12002002063", "n": "obdlznikovy jokel 120/20/2 - 6300mm", "u": "m", "d": 6.3, "p": 1, "f": ""}, {"a": "OJ12002002065", "n": "obdlznikovy jokel 120/20/2 - 6500mm", "u": "m", "d": 6.5, "p": 1, "f": ""}, {"a": "OJ12002002066", "n": "obdlznikovy jokel 120/20/2 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ120040020", "n": "obdlznikovy jokel 120/40/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ120040030", "n": "obdlznikovy jokel 120/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ120040040", "n": "obdlznikovy jokel 120/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ120050030", "n": "obdlznikovy jokel 120/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ120050040", "n": "obdlznikovy jokel 120/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ120060030", "n": "obdlznikovy jokel 120/60/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ120060040", "n": "obdlznikovy jokel 120/60/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ120080030", "n": "obdlznikovy jokel 120/80/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ120080040", "n": "obdlznikovy jokel 120/80/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ140020020", "n": "obdlznikovy jokel 140/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ140020030", "n": "obdlznikovy jokel 140/20/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ140080040", "n": "obdlznikovy jokel 140/80/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ150018020", "n": "obdlznikovy jokel 150/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ150020017", "n": "obdlznikovy jokel 150/20/1,7 - 5000mm", "u": "m", "d": 5.0, "p": 1, "f": ""}, {"a": "OJ150020018", "n": "obdlznikovy jokel 150/20/1,8 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ15002001863", "n": "obdlznikovy jokel 150/20/1,8 - 6300mm", "u": "m", "d": 6.3, "p": 1, "f": ""}, {"a": "OJ15002001866", "n": "obdlznikovy jokel 150/20/1,8 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ15002002066", "n": "obdlznikovy jokel 150/20/2 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ150040040", "n": "obdlznikovy jokel 150/40/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ150050030", "n": "obdlznikovy jokel 150/50/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ150050040", "n": "obdlznikovy jokel 150/50/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ150080040", "n": "obdlznikovy jokel 150/80/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ150100030", "n": "obdlznikovy jokel 150/100/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ160018020", "n": "obdlznikovy jokel 160/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ160040040", "n": "obdlznikovy jokel 160/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ160060040", "n": "obdlznikovy jokel 160/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ170070040", "n": "obdlznikovy jokel 170/70/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OJ180018020", "n": "obdlznikovy jokel 180/18/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ180020015", "n": "obdlznikovy jokel 180/20/1,5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ200018020", "n": "obdlznikovy jokel 200/18/2 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ200020020", "n": "obdlznikovy jokel 200/20/2 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OJ20002002063", "n": "obdlznikovy jokel 200/20/2 - 6300mm", "u": "m", "d": 6.3, "p": 1, "f": ""}, {"a": "OJ20002002066", "n": "obdlznikovy jokel 200/20/2 - 6600mm", "u": "m", "d": 6.6, "p": 1, "f": ""}, {"a": "OJ200050040", "n": "obdlznikovy jokel 200/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ200100040", "n": "obdlznikovy jokel 200/100/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ250050030", "n": "obdlznikovy jokel 250/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ250100040", "n": "obdlznikovy jokel 250/100/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OJ300120050", "n": "obdlznikovy jokel 300/120/5 - rádius 2,5mm", "u": "m", "d": 6, "p": 1, "f": "špeciálny profil"}, {"a": "OP018000020", "n": "o-profil 18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP020000020", "n": "o-profil 20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP020000040", "n": "o-profil 20/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OP025000050", "n": "o-profil 25/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OP040000020", "n": "o-profil 40/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP048000050", "n": "o-profil 48/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP050000020", "n": "o-profil 50/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "OP060000020", "n": "o-profil 60/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP080000030", "n": "o-profil 80/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OP100000050", "n": "o-profil 100/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "OTR056000", "n": "kruhová tyč 5mm - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OTR086000", "n": "kruhová tyč 8mm - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OTR10", "n": "kruhová tyč 10mm - 6000mm", "u": "m", "d": 6.0, "p": 0, "f": ""}, {"a": "OTR14", "n": "kruhová tyč 14mm - 3000mm", "u": "m", "d": 3.0, "p": 0, "f": ""}, {"a": "OTR146", "n": "kruhová tyč 14mm - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "OTR15", "n": "kruhová tyč 15mm - 6000mm", "u": "m", "d": 6.0, "p": 0, "f": ""}, {"a": "PERGOLA3", "n": "Pergola - Koprda", "u": "ks", "d": 1, "p": 1, "f": ""}, {"a": "PS015015000", "n": "Pásovina 15/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020002000", "n": "Pásovina 20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020003000", "n": "Pásovina 20/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020004000", "n": "Pásovina 20/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020005000", "n": "Pásovina 20/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020006000", "n": "Pásovina 20/6", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS020008000", "n": "Pásovina 20/8", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020010000", "n": "Pásovina 20/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS020012000", "n": "Pásovina 20/12", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS020020000", "n": "Pásovina 20/20", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS025002000", "n": "Pásovina 25/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS025003000", "n": "Pásovina 25/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS025005000", "n": "Pásovina 25/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS025008000", "n": "Pásovina 25/8", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS030003000", "n": "Pásovina 30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS030005000", "n": "Pásovina 30/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS030010000", "n": "Pásovina 30/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS035005000", "n": "Pásovina 35/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS035025000", "n": "Pásovina 35/25", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS040003000", "n": "Pásovina 40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS040004000", "n": "Pásovina 40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS040005000", "n": "Pásovina 40/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS040020000", "n": "Pásovina 40/20", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS040025000", "n": "Pásovina 40/25", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS040030000", "n": "Pásovina 40/30", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS040040000", "n": "Pásovina 40/40", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS045005000", "n": "Pásovina 45/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS050003000", "n": "Pásovina 50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS050004000", "n": "Pásovina 50/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS050005000", "n": "Pásovina 50/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS050006000", "n": "Pásovina 50/6", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS055005000", "n": "Pásovina 55/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS060002000", "n": "Pásovina 60/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS060003000", "n": "Pásovina 60/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS060005000", "n": "Pásovina 60/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS060008000", "n": "Pásovina 60/8", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS060010000", "n": "Pásovina 60/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS060015000", "n": "Pásovina 60/15", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS060020000", "n": "Pásovina 60/20", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS060025000", "n": "Pásovina 60/25", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS070005000", "n": "Pásovina 70/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS080002000", "n": "Pásovina 80/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS080003000", "n": "Pásovina 80/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS080005000", "n": "Pásovina 80/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS080010000", "n": "Pásovina 80/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS080015000", "n": "Pásovina 80/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS090003000", "n": "Pásovina 90/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS100003000", "n": "Pásovina 100/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS100005000", "n": "Pásovina 100/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS100008000AL", "n": "Pásovina 100/8", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "PS100010000", "n": "Pásovina 100/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS100015000", "n": "Pásovina 100/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120005000", "n": "Pásovina 120/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120010000", "n": "Pásovina 120/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120015000", "n": "Pásovina 120/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120020000", "n": "Pásovina 120/20", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120030000", "n": "Pásovina 120/30", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120040000", "n": "Pásovina 120/40", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS120050000", "n": "Pásovina 120/50", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS140010000", "n": "Pásovina 140/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS150005000", "n": "Pásovina 150/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS150010000", "n": "Pásovina 150/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS150015000", "n": "Pásovina 150/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS160005000", "n": "Pásovina 160/5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS160010000", "n": "Pásovina 160/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS200010000", "n": "Pásovina 200/10", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS200015000", "n": "Pásovina 200/15", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "PS250008000", "n": "Pásovina 250/8", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ015015015", "n": "stvorcový jokel 15/15/1,5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ015015020", "n": "stvorcový jokel 15/15/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ020020015", "n": "stvorcový jokel 20/20/1,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "SJ025025020", "n": "stvorcový jokel 25/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ025025020R", "n": "stvorcový jokel 25/25/2 rebríkový", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ030030015", "n": "stvorcový jokel 30/30/1,5", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ030030020", "n": "stvorcový jokel 30/30/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ030030030", "n": "stvorcový jokel 30/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ034034020", "n": "stvorcový jokel 34/34/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ035035020", "n": "stvorcový jokel 35/35/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ035035030", "n": "stvorcový jokel 35/35/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ040040020", "n": "stvorcový jokel 40/40/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ040040030", "n": "stvorcový jokel 40/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ040040040", "n": "stvorcový jokel 40/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ045045030", "n": "stvorcový jokel 45/45/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ050050020", "n": "stvorcový jokel 50/50/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ050050030", "n": "stvorcový jokel 50/50/3 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ050050030O", "n": "stvorcový jokel 50/50/3 - oblý", "u": "m", "d": 6, "p": 0, "f": "špeciálny profil"}, {"a": "SJ050050050", "n": "stvorcový jokel 50/50/5 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ060060030", "n": "stvorcový jokel 60/60/3 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ060060040", "n": "stvorcový jokel 60/60/4 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ070070040", "n": "stvorcový jokel 70/70/4 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ080080030", "n": "stvorcový jokel 80/80/3 - hranatý - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "SJ08008003065", "n": "stvorcový jokel 80/80/3 - hranatý - 6500mm", "u": "m", "d": 6.5, "p": 1, "f": ""}, {"a": "SJ080080040", "n": "stvorcový jokel 80/80/4 - hranatý - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "SJ08008004065", "n": "stvorcový jokel 80/80/4 - hranatý - 6500mm", "u": "m", "d": 6.5, "p": 0, "f": ""}, {"a": "SJ090090040", "n": "stvorcový jokel 90/90/4 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ100100030", "n": "stvorcový jokel 100/100/3 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ100100040", "n": "stvorcový jokel 100/100/4 - hranatý - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "SJ10010004065", "n": "stvorcový jokel 100/100/4 - hranatý - 6500mm", "u": "m", "d": 6.5, "p": 1, "f": ""}, {"a": "SJ100100040O", "n": "stvorcový jokel 100/100/4 - oblý", "u": "m", "d": 6, "p": 1, "f": "existuje aj 6,5 m variant"}, {"a": "SJ110110040", "n": "stvorcový jokel 110/110/4 - hranatý", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ120120020", "n": "stvorcový jokel 120/120/2 - hranatý", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ120120025", "n": "stvorcový jokel 120/120/2,5 - hranatý", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "SJ120120040", "n": "stvorcový jokel 120/120/4 - hranatý - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "SJ1201200407", "n": "stvorcový jokel 120/120/4 - hranatý - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "SJ120120040O65", "n": "stvorcový jokel 120/120/4 - oblý - 6500mm", "u": "m", "d": 6.5, "p": 1, "f": ""}, {"a": "SJ130130050", "n": "stvorcový jokel 130/130/5 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ150150050", "n": "stvorcový jokel 150/150/5 - hranatý", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "SJ200200040", "n": "stvorcový jokel 200/200/4 - dĺžka 6400mm - rádius 2mm", "u": "m", "d": 6.4, "p": 0, "f": ""}, {"a": "TP015030020", "n": "T-profil 15/30/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "TP020020020", "n": "T-profil 20/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "TP030060040", "n": "T-profil 30/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP008018024", "n": "U-profil 8/18/8/2,4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP010010020", "n": "U-profil 10/10/10/1,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP012020012", "n": "U-profil 20/12/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP013020012", "n": "U-profil 20/13/20/1,25", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP014014020", "n": "U-profil 14/14/14/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP015015020", "n": "U-profil 15/15/15/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP015015030", "n": "U-profil 15/15/15/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP018018020", "n": "U-profil 18/18/18/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP020020020", "n": "U-profil 20/20/20/2", "u": "m", "d": 6, "p": 0, "f": "existuje aj 7 m variant"}, {"a": "UP02002002070", "n": "U-profil 20/20/20/2 - 7000mm", "u": "m", "d": 7.0, "p": 0, "f": ""}, {"a": "UP025015020", "n": "U-profil 15/25/15/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP025025015", "n": "U-profil 25/25/25/1,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP025025020", "n": "U-profil 25/25/25/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP025035020", "n": "U-profil 25/35/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP030010020", "n": "U-profil 10/30/10/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP030030020", "n": "U-profil 30/30/30/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP030030030", "n": "U-profil 30/30/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP035025020", "n": "U-profil 25/35/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP040020020", "n": "U-profil 20/40/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP040025020", "n": "U-profil 25/40/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP040025030", "n": "U-profil 40/25/40/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP040040030", "n": "U-profil 40/40/40/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP040040040", "n": "U-profil 40/40/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP040060040", "n": "U-profil 60/40/60/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP045020020", "n": "U-profil 20/45/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP045025020", "n": "U-profil 25/45/25/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP045032020", "n": "U-profil 32/45/32/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP045045025", "n": "U-profil 45/45/45/2,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP045055020", "n": "U-profil 45/55/45/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP04702004518", "n": "U-profil 20/47/20/4,5/1,8 - 7000mm", "u": "m", "d": 7.0, "p": 1, "f": ""}, {"a": "UP050020020", "n": "U-profil 20/50/20/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP050025025", "n": "U-profil 25/50/25/2,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP0500250502560", "n": "U-profil 25/50/25/5/2,5 - 6000mm", "u": "m", "d": 6.0, "p": 1, "f": ""}, {"a": "UP050030030", "n": "U-profil 30/50/30/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP050040040", "n": "U-profil 40/50/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP050050020", "n": "U-profil 50/50/50/2", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP050050030", "n": "U-profil 50/50/50/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP050050040", "n": "U-profil 50/50/50/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP050050050", "n": "U-profil 50/50/50/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP050090030", "n": "U-profil 90/50/90/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP055020022", "n": "U-profil 20/55/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP055065025", "n": "U-profil 55/65/55/2,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP060020020", "n": "U-profil 20/60/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP060040040", "n": "U-profil 40/60/40/4", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP060060040", "n": "U-profil 60/60/60/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP065025025", "n": "U-profil 25/65/25/2,5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP070035030", "n": "U-profil 35/70/35/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP070040040", "n": "U-profil 40/70/40/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP070070050", "n": "U-profil 70/70/70/5", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP080040030", "n": "U-profil 40/80/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP080050030", "n": "U-profil 50/80/50/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP080080040", "n": "U-profil 80/80/80/4", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP086040030", "n": "U-profil 40/86/40/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP090050030", "n": "U-profil 50/90/50/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP100020020", "n": "U-profil 20/100/20/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP100040030", "n": "U-profil 40/100/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP100050030", "n": "U-profil 50/100/50/3", "u": "m", "d": 6, "p": 0, "f": ""}, {"a": "UP100060060", "n": "U-profil 60/100/60/6", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP100100030", "n": "U-profil 100/100/100/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "UP120040030", "n": "U-profil 40/120/40/3", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "ZP015015015", "n": "Z-profil 15/15/15/2", "u": "m", "d": 6, "p": 1, "f": ""}, {"a": "ZP020020020", "n": "Z-profil 20/20/20/2", "u": "m", "d": 6, "p": 0, "f": ""}]};
+const APPV = '2';
+const DEFMAIL = 'objednavky@ploty-elmar.sk';
+const CATS = Object.keys(DATA);
+const KEY = 'inventura_elmar_v1';
+
+// ---------- stav (ukladá sa v zariadení) ----------
+let S = {meno:'', mail:'', cat:CATS[0], counts:{}, sent:{}};
+function load(){ try{ const t = localStorage.getItem(KEY); if(t) S = Object.assign(S, JSON.parse(t)); }catch(e){} if(!DATA[S.cat]) S.cat = CATS[0]; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ toast('Pozor: nepodarilo sa uložiť do zariadenia'); return false; } }
+load();
+if(!S.mail) S.mail = DEFMAIL;
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+const C = () => (S.counts[S.cat] = S.counts[S.cat] || {});
+
+// ---------- pomocné ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => (Math.round(n*1000)/1000).toString().replace('.', ',');
+const parseNum = s => { const v = parseFloat(String(s).replace(/\s/g,'').replace(',', '.')); return isNaN(v) ? null : v; };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>el.classList.remove('show'), 2600); }
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+// ---------- hľadanie ----------
+function typeOf(a){ return ({LP:'L',UP:'U',OJ:'OJ',SJ:'SJ',PS:'PS'})[a.slice(0,2)] || 'X'; }
+const TYPES = [['','Všetky druhy'],['L','L-profil'],['U','U-profil'],['OJ','Obdĺžnikový jokel'],['SJ','Štvorcový jokel'],['PS','Pásovina'],['X','Ostatné']];
+const STATES = [['all','Všetko'],['todo','Nespočítané'],['done','Spočítané'],['mv','S pohybom']];
+let fType = '', fState = 'all';
+function tokens(q){ return norm(q).split(/\s+/).filter(Boolean); }
+function tokRe(t){
+  const e = t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  // rozmer (začína aj končí číslicou): nesmie byť časťou dlhšieho rozmeru
+  if(/^[0-9]/.test(t) && /[0-9]$/.test(t)) return new RegExp('(^|[^0-9/,])' + e + '(?![0-9,])');
+  return new RegExp(e);
+}
+function matches(it, res){ const h = it._h || (it._h = norm(it.a + ' ' + it.n)); return res.every(r => r.test(h)); }
+
+// ---------- vykreslenie ----------
+function chips(){
+  $('chipsState').innerHTML = STATES.map(([k,t]) => `<button class="chip ${fState===k?'on':''}" data-s="${k}">${t}</button>`).join('');
+  $('chipsType').innerHTML = TYPES.map(([k,t]) => `<button class="chip ${fType===k?'on':''}" data-t="${k}">${t}</button>`).join('');
+}
+function render(){
+  const items = DATA[S.cat], cs = C();
+  const res = tokens($('q').value).map(tokRe);
+  $('qx').style.display = $('q').value ? 'block' : 'none';
+  const out = [];
+  for(const it of items){
+    if(fType && typeOf(it.a) !== fType) continue;
+    const c = cs[it.a];
+    if(fState==='todo' && c) continue;
+    if(fState==='done' && !c) continue;
+    if(fState==='mv' && !it.p) continue;
+    if(res.length && !matches(it, res)) continue;
+    out.push(it);
+  }
+  $('list').innerHTML = out.length ? out.map(it => {
+    const c = cs[it.a];
+    const unit = it.u === 'm' ? fmt(c ? c.d : it.d) + ' m tyč' : 'v kusoch';
+    return `<button class="row ${c?'done':''}" data-a="${esc(it.a)}">
+      <div class="t"><div class="n">${esc(it.n)}</div>
+        <div class="s"><span class="mono">${esc(it.a)}</span><span>${unit}</span>${it.p?'<span class="tag mv">pohyb</span>':''}${it.f?'<span class="tag fl">over dĺžku</span>':''}</div></div>
+      <div class="cnt ${c?'':'none'}">${c ? `<b>${c.ks} ks</b><span>${it.u==='m' ? fmt(c.ks*c.d)+' m' : ''}</span>` : '<b>–</b>'}</div>
+    </button>`;
+  }).join('') : '<div class="empty">Nič sa nenašlo.<br>Skús napísať rozmer inak, napr. „40/20“ alebo časť č. artikla.</div>';
+  const total = items.length, done = items.filter(i => cs[i.a]).length;
+  $('prog').textContent = `Spočítané ${done} / ${total}`;
+  $('pbar').style.width = (total ? done/total*100 : 0) + '%';
+  $('title').textContent = 'Inventúra ' + S.cat;
+  $('who').textContent = S.meno || '';
+  const sn = S.sent[S.cat];
+  $('sentInfo').textContent = sn ? `Odoslané ${sn.t} (${sn.n} profilov)` + (sn.dirty ? ' – odvtedy sú zmeny' : '') : (done ? 'Ešte neodoslané' : 'Nič neodoslané');
+  $('sendBtn').disabled = !done;
+  $('sendBtn').textContent = done ? `Odoslať (${done})` : 'Odoslať';
+}
+
+// ---------- okno zadania ----------
+let cur = null;
+function openItem(a){
+  const it = DATA[S.cat].find(i => i.a === a); if(!it) return;
+  cur = it; const c = C()[a];
+  const isM = it.u === 'm';
+  $('sheet').innerHTML = `
+    <h2>${esc(it.n)}</h2>
+    <div class="sub"><span class="mono">${esc(it.a)}</span>${it.p ? ' · mal pohyb' : ''}</div>
+    <div class="lbl">${isM ? 'Počet celých tyčí (ks)' : 'Počet kusov'}</div>
+    <div class="qty">
+      <button id="minus" aria-label="Menej">−</button>
+      <input id="ks" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${c ? c.ks : ''}" placeholder="0">
+      <button id="plus" aria-label="Viac">+</button>
+    </div>
+    ${isM ? `<div class="metre" id="metre"></div>
+    <div class="lbl">Dĺžka tyče</div>
+    <div class="len"><input id="dl" type="text" inputmode="decimal" value="${fmt(c ? c.d : it.d)}"><span>m</span></div>
+    ${it.f ? `<div class="flagnote">Over dĺžku tyče – ${esc(it.f)}. Ak je iná, prepíš ju.</div>` : ''}` : ''}
+    <div class="lbl">Poznámka (nepovinné)</div>
+    <input class="txt" id="pozn" type="text" value="${c && c.p ? esc(c.p) : ''}" placeholder="napr. regál 3, poškodené…">
+    <div class="actions">
+      ${c ? '<button class="btn danger" id="del">Zmazať</button>' : ''}
+      <button class="btn sec" id="cancel">Zrušiť</button>
+      <button class="btn ok" id="ok">Uložiť</button>
+    </div>`;
+  $('veil').classList.add('show');
+  const ks = $('ks');
+  const upd = () => { if(!isM) return; const k = parseNum(ks.value), d = parseNum($('dl').value);
+    $('metre').innerHTML = (k !== null && d) ? `= <b>${fmt(k*d)} m</b>` : '&nbsp;'; };
+  ks.addEventListener('input', () => { ks.value = ks.value.replace(/[^0-9]/g,''); upd(); });
+  if(isM) $('dl').addEventListener('input', upd);
+  $('minus').onclick = () => { const k = parseNum(ks.value) || 0; ks.value = Math.max(0, k-1); upd(); };
+  $('plus').onclick = () => { const k = parseNum(ks.value) || 0; ks.value = k+1; upd(); };
+  $('cancel').onclick = closeSheet;
+  $('ok').onclick = saveItem;
+  if($('del')) $('del').onclick = () => { delete C()[cur.a]; markDirty(); save(); closeSheet(); render(); toast('Zmazané'); };
+  ks.addEventListener('keydown', e => { if(e.key === 'Enter') saveItem(); });
+  upd();
+  setTimeout(() => { ks.focus(); try{ ks.select(); }catch(e){} }, 60);
+}
+function saveItem(){
+  const k = parseNum($('ks').value);
+  if(k === null){ toast('Napíš počet kusov'); $('ks').focus(); return; }
+  let d = cur.d;
+  if(cur.u === 'm'){ d = parseNum($('dl').value); if(!d || d <= 0 || d > 20){ toast('Skontroluj dĺžku tyče'); $('dl').focus(); return; } }
+  const nm = cur.n;
+  C()[cur.a] = {ks: Math.round(k), d, p: $('pozn').value.trim(), t: new Date().toISOString()};
+  markDirty(); save(); closeSheet(); render();
+  toast(`${nm}: ${Math.round(k)} ks uložené`);
+}
+function closeSheet(){ $('veil').classList.remove('show'); cur = null; }
+function markDirty(){ if(S.sent[S.cat]) S.sent[S.cat].dirty = true; }
+
+// ---------- odoslanie ----------
+function stamp(d){ const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
+function nice(d){ return d.toLocaleString('sk-SK', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}); }
+function buildCsv(){
+  const cs = C(), rows = [['artikel','nazov','ks','dlzka_m','metre','poznamka','pocital','cas']];
+  for(const it of DATA[S.cat]){ const c = cs[it.a]; if(!c) continue;
+    rows.push([it.a, it.n, c.ks, fmt(c.d), it.u === 'm' ? fmt(c.ks*c.d) : c.ks, c.p || '', S.meno, c.t]); }
+  return '﻿' + rows.map(r => r.map(v => { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }).join(';')).join('\r\n');
+}
+async function send(){
+  if(!S.meno){ askName(send); return; }
+  const done = Object.keys(C()).length; if(!done) return;
+  const now = new Date();
+  const safeName = norm(S.meno).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'') || 'kolega';
+  const fname = `Inventura_${S.cat}_${safeName}_${stamp(now)}.csv`;
+  const file = new File([buildCsv()], fname, {type:'text/csv'});
+  const text = `Inventúra ${S.cat} – ${S.meno} – ${nice(now)} – ${done} profilov`;
+  let shared = false;
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:text, text:text}); shared = true;
+    }
+  }catch(e){ if(e && e.name === 'AbortError'){ toast('Odosielanie zrušené'); return; } }
+  if(!shared){
+    const url = URL.createObjectURL(file); const a = document.createElement('a');
+    a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  S.sent[S.cat] = {t: nice(now), n: done, dirty:false}; save(); render();
+  showSentInfo(shared, fname);
+}
+function showSentInfo(shared, fname){
+  const to = S.mail ? `<div class="mail"><b>${esc(S.mail)}</b><button id="copyMail">Kopírovať</button></div>` : '<p><b>Pošli ho e-mailom tomu, kto robí inventúru.</b></p>';
+  $('sheet').innerHTML = `<h2>${shared ? 'Súbor je pripravený' : 'Súbor je stiahnutý'}</h2>
+    <div class="sub">${esc(fname)}</div>
+    <p>${shared ? 'Ak si ho ešte neposlal, vyber Mail alebo Gmail a pošli ho' : 'Súbor je v Stiahnutých súboroch. Pošli ho e-mailom'}${S.mail ? ' na:' : '.'}</p>
+    ${to}
+    <p style="color:var(--muted);font-size:15px">Zapísané kusy v tablete zostávajú. Keď ešte niečo dopočítaš, stačí odoslať znova – posiela sa vždy všetko.</p>
+    <div class="actions"><button class="btn" id="okSent">Hotovo</button></div>`;
+  $('veil').classList.add('show');
+  $('okSent').onclick = closeSheet;
+  if($('copyMail')) $('copyMail').onclick = async () => { try{ await navigator.clipboard.writeText(S.mail); toast('Adresa skopírovaná'); }catch(e){ toast(S.mail); } };
+}
+
+// ---------- meno, menu, inštalácia ----------
+function askName(next){
+  $('sheet').innerHTML = `<h2>Kto počíta?</h2>
+    <div class="sub">Meno sa pridá k odoslanému súboru, aby bolo jasné, od koho je.</div>
+    <input class="txt" id="meno" type="text" value="${esc(S.meno)}" placeholder="Meno a priezvisko" autocomplete="off">
+    <div class="actions"><button class="btn ok" id="menoOk">Pokračovať</button></div>`;
+  $('veil').classList.add('show');
+  const m = $('meno'); setTimeout(() => m.focus(), 60);
+  const go = () => { const v = m.value.trim(); if(!v){ toast('Napíš meno'); return; } S.meno = v; save(); closeSheet(); render(); if(next) next(); };
+  $('menoOk').onclick = go; m.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+function askMail(){
+  $('sheet').innerHTML = `<h2>Kam posielať súbor</h2>
+    <div class="sub">E-mail, ktorý sa ukáže po odoslaní. Ukladá sa iba v tomto tablete.</div>
+    <input class="txt" id="mailIn" type="email" inputmode="email" value="${esc(S.mail)}" placeholder="e-mailová adresa" autocomplete="off">
+    <div class="actions"><button class="btn sec" id="mailX">Zrušiť</button><button class="btn ok" id="mailOk">Uložiť</button></div>`;
+  $('veil').classList.add('show');
+  $('mailX').onclick = closeSheet;
+  $('mailOk').onclick = () => { S.mail = $('mailIn').value.trim(); save(); closeSheet(); toast('Uložené'); };
+}
+function openMenu(){
+  const cats = CATS.length > 1 ? `<div class="lbl">Kategória</div>${CATS.map(c => `<button class="btn ${c===S.cat?'':'sec'}" data-cat="${c}">${c}</button>`).join('')}` : '';
+  $('sheet').innerHTML = `<div class="menu"><h2>Menu</h2>
+    <div class="sub">${S.meno ? 'Počíta: ' + esc(S.meno) + ' · ' : ''}verzia ${APPV}</div>
+    ${cats}
+    <button class="btn sec" id="mName">Zmeniť meno</button>
+    <button class="btn sec" id="mMail">Kam posielať súbor (e-mail)</button>
+    <button class="btn sec" id="mHelp">Ako nainštalovať na plochu</button>
+    <button class="btn danger" id="mReset">Nová inventúra (zmazať zapísané)</button>
+    <div class="actions"><button class="btn" id="mClose">Zavrieť</button></div></div>`;
+  $('veil').classList.add('show');
+  $('mName').onclick = () => askName();
+  $('mMail').onclick = askMail;
+  $('mHelp').onclick = () => installHelp(true);
+  $('mClose').onclick = closeSheet;
+  $('mReset').onclick = () => {
+    const n = Object.keys(C()).length, sn = S.sent[S.cat];
+    if(n){
+      const unsent = !sn || sn.dirty;
+      if(!confirm(unsent ? `Pozor: ${n} zapísaných profilov ešte nebolo odoslaných (alebo sú zmeny po odoslaní). Naozaj všetko zmazať?` : `Zmazať všetkých ${n} zapísaných profilov a začať novú inventúru?`)) return;
+    }
+    S.counts[S.cat] = {}; delete S.sent[S.cat]; save(); closeSheet(); render(); toast('Začína sa nová inventúra');
+  };
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { S.cat = b.dataset.cat; save(); closeSheet(); render(); });
+}
+function installSteps(){
+  return isIOS()
+    ? `<ol class="steps"><li>Otvor túto stránku v <b>Safari</b>.</li><li>Ťukni na <b>Zdieľať</b> (štvorček so šípkou hore).</li><li>Vyber <b>Pridať na plochu</b> → <b>Pridať</b>.</li><li>Odteraz otváraj inventúru <b>iba cez ikonu na ploche</b>.</li></ol>`
+    : `<ol class="steps"><li>Otvor túto stránku v <b>Chrome</b>.</li><li>Ťukni na <b>⋮</b> vpravo hore.</li><li>Vyber <b>Inštalovať aplikáciu</b> alebo <b>Pridať na plochu</b>.</li><li>Odteraz otváraj inventúru <b>iba cez ikonu na ploche</b>.</li></ol>`;
+}
+function installHelp(sheet){
+  if(sheet){
+    $('sheet').innerHTML = `<h2>Inštalácia na plochu</h2><div class="sub">Urob to raz, keď si na wifi. Potom apka funguje aj bez internetu.</div>${installSteps()}
+      <div class="actions"><button class="btn" id="hClose">Rozumiem</button></div>`;
+    $('veil').classList.add('show'); $('hClose').onclick = closeSheet; return;
+  }
+  const b = $('install');
+  let hidden = false; try{ hidden = sessionStorage.getItem('instHide') === '1'; }catch(e){}
+  if(standalone() || hidden){ b.hidden = true; return; }
+  b.innerHTML = `<button class="close" id="instX" aria-label="Skryť">×</button><b>Najprv si apku pridaj na plochu</b>, aby fungovala bez wifi.${isIOS() ? ' <b>Na iPade zapisuj až v apke z plochy</b> – čo zapíšeš tu v Safari, v apke nebude.' : ''}${installSteps()}`;
+  b.hidden = false;
+  $('instX').onclick = () => { b.hidden = true; try{ sessionStorage.setItem('instHide','1'); }catch(e){} };
+}
+
+// ---------- offline ----------
+function setReady(t, ok){ const r = $('ready'); r.textContent = t; r.className = 'ready' + (ok ? ' ok' : ''); }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setReady('✓ Pripravené aj na prácu bez internetu', true))
+    .catch(() => setReady('Offline režim sa nepodarilo pripraviť – otvor apku znova na wifi'));
+} else setReady('Tento prehliadač nepodporuje offline režim');
+window.addEventListener('offline', () => toast('Si bez internetu – zapisovanie funguje ďalej'));
+
+// ---------- udalosti ----------
+$('q').addEventListener('input', render);
+$('qx').onclick = () => { $('q').value = ''; render(); $('q').focus(); };
+$('chipsState').onclick = e => { const b = e.target.closest('[data-s]'); if(!b) return; fState = b.dataset.s; chips(); render(); };
+$('chipsType').onclick = e => { const b = e.target.closest('[data-t]'); if(b){ fType = b.dataset.t; chips(); render(); } };
+$('list').onclick = e => { const r = e.target.closest('.row'); if(r) openItem(r.dataset.a); };
+$('veil').onclick = e => { if(e.target === $('veil')) closeSheet(); };
+$('menuBtn').onclick = openMenu;
+$('sendBtn').onclick = send;
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+
+chips(); installHelp(false); render();
+if(!S.meno) askName();
+</script>
+</body>
+</html>
